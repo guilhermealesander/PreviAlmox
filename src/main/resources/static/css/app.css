@@ -1,0 +1,136 @@
+:root {
+    --app-bg: #f4f6f8;
+    --app-surface: #ffffff;
+    --app-border: #d7dde5;
+    --app-text: #1f2933;
+    --app-muted: #667085;
+    --app-primary: #175cd3;
+    --app-primary-dark: #0f3f93;
+}
+
+body {
+    background: var(--app-bg);
+    color: var(--app-text);
+}
+
+.app-shell {
+    min-height: 100vh;
+}
+
+.app-navbar {
+    background: #12355b;
+}
+
+.app-brand {
+    letter-spacing: 0;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.page-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.page-subtitle {
+    color: var(--app-muted);
+    margin: .2rem 0 0;
+}
+
+.metric-card {
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-surface);
+}
+
+.metric-label {
+    color: var(--app-muted);
+    font-size: .875rem;
+}
+
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.table-wrap {
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--app-surface);
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #eef2f7;
+    border-bottom-color: var(--app-border);
+    color: #344054;
+    font-size: .82rem;
+    text-transform: uppercase;
+}
+
+.form-panel {
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-surface);
+    padding: 1.25rem;
+}
+
+.btn-primary {
+    background: var(--app-primary);
+    border-color: var(--app-primary);
+}
+
+.btn-primary:hover {
+    background: var(--app-primary-dark);
+    border-color: var(--app-primary-dark);
+}
+
+.status-pill {
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .55rem;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.status-ok {
+    background: #dcfae6;
+    color: #067647;
+}
+
+.status-low {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-off {
+    background: #eceff3;
+    color: #475467;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .container-fluid {
+        padding: 0 !important;
+    }
+}
