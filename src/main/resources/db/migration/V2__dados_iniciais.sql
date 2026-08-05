@@ -16,31 +16,3 @@ INSERT INTO categorias (nome, descricao, ativo, data_cadastro, data_ultima_atual
 ('Copa e cozinha', 'Itens para copa e cozinha', TRUE, NOW(), NOW()),
 ('Arquivo', 'Itens para organização e arquivamento', TRUE, NOW(), NOW()),
 ('Outros', 'Itens não classificados nas demais categorias', TRUE, NOW(), NOW());
-
-INSERT INTO usuarios (
-    username,
-    nome,
-    email,
-    senha_hash,
-    ativo,
-    alterar_senha_primeiro_acesso,
-    tentativas_login_invalidas,
-    data_cadastro,
-    data_ultima_atualizacao
-) VALUES (
-    'admin',
-    'Administrador',
-    'admin@previpaulista.gov.br',
-    crypt('Admin@123', gen_salt('bf', 10)),
-    TRUE,
-    TRUE,
-    0,
-    NOW(),
-    NOW()
-);
-
-INSERT INTO usuarios_perfis (usuario_id, perfil_id)
-SELECT u.id, p.id
-FROM usuarios u
-JOIN perfis p ON p.nome = 'ROLE_ADMIN'
-WHERE u.username = 'admin';

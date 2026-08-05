@@ -1,6 +1,7 @@
 package br.gov.previpaulista.previalmox.service;
 
 import br.gov.previpaulista.previalmox.dto.UsuarioForm;
+import br.gov.previpaulista.previalmox.dto.AlterarSenhaForm;
 import br.gov.previpaulista.previalmox.entity.Perfil;
 import br.gov.previpaulista.previalmox.entity.Setor;
 import br.gov.previpaulista.previalmox.entity.Usuario;
@@ -61,9 +62,19 @@ public class UsuarioService {
     }
 
     @Transactional
-    public Usuario atualizar(Long id, UsuarioForm form, BindingResult bindingResult) {
+    public Usuario atualizar(Long id, UsuarioForm form, BindingResult bindingResult, String operador) {
         validar(id, form, bindingResult, false);
         Usuario usuario = buscar(id);
+        if (usuario.getUsername().equals(operador)) {
+            boolean continuaraAdmin = perfilRepository.findAllById(form.getPerfilIds()).stream()
+                    .anyMatch(perfil -> "ROLE_ADMIN".equals(perfil.getNome()));
+            if (!form.isAtivo()) {
+                bindingResult.reject("usuario.proprio.inativo", "Você não pode desativar a própria conta.");
+            }
+            if (!continuaraAdmin) {
+                bindingResult.reject("usuario.proprio.perfil", "Você não pode remover seu próprio perfil administrativo.");
+            }
+        }
         if (bindingResult.hasErrors()) {
             return usuario;
         }
@@ -76,10 +87,38 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void alternarStatus(Long id) {
+    public boolean alternarStatus(Long id, String operador) {
         Usuario usuario = buscar(id);
+        if (usuario.getUsername().equals(operador)) {
+            return false;
+        }
         usuario.setAtivo(!usuario.isAtivo());
         usuarioRepository.save(usuario);
+        return true;
+    }
+
+    @Transactional
+    public boolean alterarPropriaSenha(String username, AlterarSenhaForm form, BindingResult bindingResult) {
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado."));
+        if (!passwordEncoder.matches(form.getSenhaAtual(), usuario.getSenhaHash())) {
+            bindingResult.rejectValue("senhaAtual", "senha.invalida", "A senha atual está incorreta.");
+        }
+        if (!form.getNovaSenha().equals(form.getConfirmacaoSenha())) {
+            bindingResult.rejectValue("confirmacaoSenha", "senha.confirmacao", "As senhas não coincidem.");
+        }
+        if (passwordEncoder.matches(form.getNovaSenha(), usuario.getSenhaHash())) {
+            bindingResult.rejectValue("novaSenha", "senha.repetida", "A nova senha deve ser diferente da atual.");
+        }
+        if (bindingResult.hasErrors()) {
+            return false;
+        }
+        usuario.setSenhaHash(passwordEncoder.encode(form.getNovaSenha()));
+        usuario.setAlterarSenhaPrimeiroAcesso(false);
+        usuario.setTentativasLoginInvalidas(0);
+        usuario.setBloqueadoAte(null);
+        usuarioRepository.save(usuario);
+        return true;
     }
 
     @Transactional(readOnly = true)
@@ -100,8 +139,8 @@ public class UsuarioService {
             bindingResult.rejectValue("senha", "senha.obrigatoria", "Informe a senha inicial.");
         }
 
-        if (StringUtils.hasText(form.getSenha()) && form.getSenha().length() < 6) {
-            bindingResult.rejectValue("senha", "senha.tamanho", "A senha deve ter pelo menos 6 caracteres.");
+        if (StringUtils.hasText(form.getSenha()) && (form.getSenha().length() < 12 || form.getSenha().length() > 72)) {
+            bindingResult.rejectValue("senha", "senha.tamanho", "A senha deve ter entre 12 e 72 caracteres.");
         }
 
         if (StringUtils.hasText(form.getUsername())) {

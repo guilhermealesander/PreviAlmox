@@ -5,6 +5,7 @@ import br.gov.previpaulista.previalmox.repository.PerfilRepository;
 import br.gov.previpaulista.previalmox.repository.SetorRepository;
 import br.gov.previpaulista.previalmox.service.UsuarioService;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -76,9 +77,10 @@ public class UsuarioController {
             @Valid @ModelAttribute UsuarioForm usuarioForm,
             BindingResult bindingResult,
             Model model,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Principal principal
     ) {
-        usuarioService.atualizar(id, usuarioForm, bindingResult);
+        usuarioService.atualizar(id, usuarioForm, bindingResult, principal.getName());
         if (bindingResult.hasErrors()) {
             model.addAttribute("usuarioId", id);
             carregarCombos(model);
@@ -89,9 +91,13 @@ public class UsuarioController {
     }
 
     @PostMapping("/{id}/status")
-    public String alternarStatus(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        usuarioService.alternarStatus(id);
-        redirectAttributes.addFlashAttribute("sucesso", "Status do usuário atualizado.");
+    public String alternarStatus(@PathVariable Long id, RedirectAttributes redirectAttributes, Principal principal) {
+        boolean atualizado = usuarioService.alternarStatus(id, principal.getName());
+        if (atualizado) {
+            redirectAttributes.addFlashAttribute("sucesso", "Status do usuário atualizado.");
+        } else {
+            redirectAttributes.addFlashAttribute("aviso", "Você não pode desativar a própria conta.");
+        }
         return "redirect:/usuarios";
     }
 

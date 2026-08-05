@@ -3,6 +3,7 @@ package br.gov.previpaulista.previalmox.security;
 import br.gov.previpaulista.previalmox.entity.Usuario;
 import br.gov.previpaulista.previalmox.repository.UsuarioRepository;
 import java.util.List;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -32,6 +33,8 @@ public class UsuarioDetailsService implements UserDetailsService {
                 .username(usuario.getUsername())
                 .password(usuario.getSenhaHash())
                 .disabled(!usuario.isAtivo())
+                .accountLocked(usuario.getBloqueadoAte() != null
+                        && usuario.getBloqueadoAte().isAfter(LocalDateTime.now()))
                 .authorities(authorities)
                 .build();
     }

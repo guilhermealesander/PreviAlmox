@@ -40,8 +40,9 @@
         <div class="row g-3">
             <div class="col-12 col-md-3">
                 <label class="form-label" for="codigoInterno">Código interno</label>
-                <input id="codigoInterno" class="form-control" th:classappend="${#fields.hasErrors('codigoInterno')} ? 'is-invalid'" th:field="*{codigoInterno}">
-                <div class="invalid-feedback" th:errors="*{codigoInterno}"></div>
+                <input id="codigoInterno" class="form-control" th:field="*{codigoInterno}"
+                       th:placeholder="${produtoId} == null ? 'Gerado automaticamente' : ''" readonly>
+                <div class="form-text" th:if="${produtoId} == null">O sistema gerará o código ao salvar.</div>
             </div>
             <div class="col-12 col-md-5">
                 <label class="form-label" for="nome">Nome</label>

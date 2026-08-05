@@ -14,6 +14,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import java.util.Arrays;
 
 @Configuration
 @RequiredArgsConstructor
@@ -24,6 +27,10 @@ public class DataInitializer {
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
+
+    @Value("${app.initial-admin.password:Admin@123456}")
+    private String senhaInicialAdmin;
 
     @Bean
     CommandLineRunner carregarDadosIniciais() {
@@ -57,11 +64,15 @@ public class DataInitializer {
             ).forEach(this::criarCategoriaSeNaoExistir);
 
             if (!usuarioRepository.existsByUsername("admin")) {
+                if (Arrays.asList(environment.getActiveProfiles()).contains("prod")
+                        && (senhaInicialAdmin == null || senhaInicialAdmin.isBlank())) {
+                    throw new IllegalStateException("INITIAL_ADMIN_PASSWORD é obrigatório no perfil prod.");
+                }
                 Usuario admin = new Usuario();
                 admin.setUsername("admin");
                 admin.setNome("Administrador");
                 admin.setEmail("admin@previpaulista.gov.br");
-                admin.setSenhaHash(passwordEncoder.encode("Admin@123"));
+                admin.setSenhaHash(passwordEncoder.encode(senhaInicialAdmin));
                 admin.setAtivo(true);
                 admin.setAlterarSenhaPrimeiroAcesso(true);
                 admin.getPerfis().add(adminPerfil);

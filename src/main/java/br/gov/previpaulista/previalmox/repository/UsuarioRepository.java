@@ -14,6 +14,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @EntityGraph(attributePaths = {"setor", "perfis"})
     Optional<Usuario> findByUsernameOrEmail(String username, String email);
 
+    @EntityGraph(attributePaths = {"setor", "perfis"})
+    Optional<Usuario> findByUsername(String username);
+
     boolean existsByUsername(String username);
 
     boolean existsByUsernameAndIdNot(String username, Long id);

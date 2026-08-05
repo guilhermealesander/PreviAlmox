@@ -39,6 +39,17 @@ server:
         http-only: true
         same-site: strict
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
 logging:
   level:
     br.gov.previpaulista.previalmox: INFO

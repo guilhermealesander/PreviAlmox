@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 
 public class ProdutoForm {
 
-    @NotBlank(message = "Informe o código interno.")
     private String codigoInterno;
 
     @NotBlank(message = "Informe o nome.")

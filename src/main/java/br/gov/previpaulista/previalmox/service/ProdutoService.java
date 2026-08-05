@@ -9,6 +9,7 @@ import br.gov.previpaulista.previalmox.repository.MovimentacaoEstoqueRepository;
 import br.gov.previpaulista.previalmox.repository.ProdutoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -50,19 +51,18 @@ public class ProdutoService {
 
     @Transactional
     public Produto criar(ProdutoForm form, BindingResult bindingResult) {
-        validarCodigoUnico(null, form, bindingResult);
         if (bindingResult.hasErrors()) {
             return null;
         }
 
         Produto produto = new Produto();
         copiarFormParaProduto(form, produto);
+        produto.setCodigoInterno(gerarCodigoInterno());
         return produtoRepository.save(produto);
     }
 
     @Transactional
     public Produto atualizar(Long id, ProdutoForm form, BindingResult bindingResult) {
-        validarCodigoUnico(id, form, bindingResult);
         Produto produto = buscar(id);
         if (bindingResult.hasErrors()) {
             return produto;
@@ -111,26 +111,10 @@ public class ProdutoService {
         return form;
     }
 
-    private void validarCodigoUnico(Long id, ProdutoForm form, BindingResult bindingResult) {
-        if (!StringUtils.hasText(form.getCodigoInterno())) {
-            return;
-        }
-
-        String codigo = form.getCodigoInterno().trim();
-        boolean existe = id == null
-                ? produtoRepository.existsByCodigoInterno(codigo)
-                : produtoRepository.existsByCodigoInternoAndIdNot(codigo, id);
-
-        if (existe) {
-            bindingResult.rejectValue("codigoInterno", "codigo.duplicado", "Já existe produto com este código.");
-        }
-    }
-
     private void copiarFormParaProduto(ProdutoForm form, Produto produto) {
         Categoria categoria = categoriaRepository.findById(form.getCategoriaId())
                 .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada."));
 
-        produto.setCodigoInterno(form.getCodigoInterno().trim());
         produto.setNome(form.getNome().trim());
         produto.setDescricao(normalizar(form.getDescricao()));
         produto.setCategoria(categoria);
@@ -140,6 +124,14 @@ public class ProdutoService {
         produto.setLocalizacaoAlmoxarifado(normalizar(form.getLocalizacaoAlmoxarifado()));
         produto.setAtivo(form.isAtivo());
         produto.setObservacoes(normalizar(form.getObservacoes()));
+    }
+
+    private String gerarCodigoInterno() {
+        String codigo;
+        do {
+            codigo = "PRD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        } while (produtoRepository.existsByCodigoInterno(codigo));
+        return codigo;
     }
 
     private String normalizar(String valor) {

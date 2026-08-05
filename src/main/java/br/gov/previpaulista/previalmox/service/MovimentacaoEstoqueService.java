@@ -18,6 +18,7 @@ import jakarta.persistence.EntityNotFoundException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -25,8 +26,6 @@ import org.springframework.validation.BindingResult;
 
 @Service
 public class MovimentacaoEstoqueService {
-
-    private static final DateTimeFormatter PROTOCOLO_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
 
     private final ProdutoRepository produtoRepository;
     private final SetorRepository setorRepository;
@@ -65,7 +64,7 @@ public class MovimentacaoEstoqueService {
             return null;
         }
 
-        Produto produto = produtoRepository.findById(form.getProdutoId())
+        Produto produto = produtoRepository.findByIdParaAtualizacao(form.getProdutoId())
                 .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado."));
         Setor setor = setorRepository.findById(form.getSetorId())
                 .orElseThrow(() -> new EntityNotFoundException("Setor não encontrado."));
@@ -141,7 +140,8 @@ public class MovimentacaoEstoqueService {
     }
 
     private String gerarProtocolo() {
-        return "SOL-" + LocalDateTime.now().format(PROTOCOLO_FORMATTER);
+        return "SOL-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
+                + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
     private String normalizar(String valor) {

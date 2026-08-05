@@ -36,3 +36,7 @@ target/
 
 ### Mac OS ###
 .DS_Store
+
+### Environment secrets ###
+.env
+*.env.local
